@@ -1,0 +1,23 @@
+# Compila la aplicación con Maven y Java 25.
+FROM maven:3.9-eclipse-temurin-25 AS compilacion
+WORKDIR /app
+
+COPY pom.xml .
+COPY src ./src
+
+# Genera la configuración del JAR desde la plantilla; los secretos se inyectan al arrancar.
+RUN cp src/main/resources/application.properties.example src/main/resources/application.properties     && mvn -B -DskipTests package
+
+# Ejecuta el JAR con una imagen que contiene solo el JRE.
+FROM eclipse-temurin:25-jre-alpine
+WORKDIR /app
+
+COPY --from=compilacion /app/target/3vetas-api-*.jar /app/app.jar
+
+# Ejecuta la aplicación con un usuario sin privilegios.
+RUN addgroup -S app && adduser -S -D -H -G app app
+USER app
+RUN test -r /app/app.jar && test -w /tmp
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
