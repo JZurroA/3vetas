@@ -4,6 +4,7 @@
 services:
   mysql:
     image: mysql:8.4
+    command: --lower-case-table-names=1
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:?Define MYSQL_DATABASE en .env}
