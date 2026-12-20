@@ -1,4 +1,4 @@
-# Despliegue de pruebas del backend y MySQL.
+# Despliegue de pruebas del backend, MySQL y Nginx.
 # Crear .env a partir de .env.example antes de iniciar los servicios.
 
 services:
@@ -43,8 +43,16 @@ services:
       GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:?Define GMAIL_REFRESH_TOKEN en .env}
       OPENAPI_ENABLED: ${OPENAPI_ENABLED:-true}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
     ports:
-      - "127.0.0.1:${BACKEND_PORT:-8080}:${SERVER_PORT:-8080}"
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
 volumes:
   datos_mysql:
