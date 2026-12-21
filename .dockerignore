@@ -1,0 +1,25 @@
+# Excluir configuración local y variables de entorno.
+**/application.properties
+.env
+.env.*
+
+# Excluir claves, certificados y almacenes locales.
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.crt
+
+# Excluir archivos de base de datos locales que no forman parte de Flyway.
+src/main/resources/db/creacion_base_datos.sql
+
+# Excluir historial, resultados de compilación e IDE.
+.git
+target/
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+.idea/
+.vscode/
+**/*.iml
+**/*.log
