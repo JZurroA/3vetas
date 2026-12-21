@@ -4,3 +4,47 @@ on:
   push:
     branches:
       - deploy/main-pruebas
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-pruebas
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Desplegar 3VETAS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Conectar a Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_SECRET }}
+          tags: tag:github-actions
+          ping: 100.100.105.104
+
+      - name: Configurar autenticación SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/3vetas-cd
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/3vetas-cd
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Ejecutar despliegue remoto
+        run: |
+          ssh -T \
+            -i ~/.ssh/3vetas-cd \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            jabier@100.100.105.104
