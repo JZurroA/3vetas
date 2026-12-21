@@ -21,8 +21,8 @@ jobs:
       - name: Conectar a Tailscale
         uses: tailscale/github-action@v4
         with:
-          oauth-client-id: ${{ secrets.TAILSCALE_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TAILSCALE_SECRET }}
+          oauth-client-id: ${{ secrets.TAILSCALE_CLIENT_ID_SECRET }}
+          oauth-secret: ${{ secrets.TAILSCALE_CLIENT_SECRET }}
           tags: tag:github-actions
           ping: 100.100.105.104
 
