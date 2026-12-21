@@ -45,3 +45,6 @@ application.properties
 
 ### Script creación de la Base de Datos
 creacion_base_datos.sql
+
+### Credenciales locales de Tailscale
+/Tailscale secretos.txt
